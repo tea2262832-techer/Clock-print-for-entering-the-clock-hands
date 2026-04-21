@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>時計学習プリントメーカー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Google Fontsから丸ゴシック系のフォントを読み込み */
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+    body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    /* プレビュー用のA4用紙スタイル */
+    .a4-paper {
+      width: 210mm;
+      height: 297mm;
+      padding: 15mm 20mm;
+      box-sizing: border-box;
+      background-color: white;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      margin: 0 auto;
+    }
+
+    /* 印刷時の設定 */
+    @media print {
+      body {
+        background-color: white;
+        margin: 0;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-area-wrapper {
+        padding: 0 !important;
+        background: white !important;
+        display: block !important;
+      }
+      .a4-paper {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 10mm 15mm !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        page-break-after: avoid;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0; /* ブラウザのデフォルトマージンを消す */
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex justify-center h-screen overflow-hidden">
+
+  <!-- サイドバー（設定パネル・印刷時は非表示） -->
+  <aside id="sidebar" class="w-full max-w-3xl bg-white shadow-lg flex flex-col no-print z-10 shrink-0">
+    <div class="p-4 border-b bg-blue-50">
+      <h1 class="text-xl font-bold text-blue-800">時計プリントメーカー</h1>
+      <p class="text-sm text-gray-600 mt-1">時刻を入力してプリントを作成</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+      <!-- 書き込む針の設定 -->
+      <div>
+        <h3 class="font-bold mb-3 border-b-2 border-blue-200 pb-1 text-gray-700">書き込む針の設定</h3>
+        <div class="grid grid-cols-3 gap-4">
+          <label class="flex items-start cursor-pointer">
+            <input type="radio" name="drawMode" value="short" class="w-4 h-4 mt-1 text-blue-600" checked>
+            <span class="ml-2">長針を書き込む<br><span class="text-xs text-gray-500">(短針のみ印刷されます)</span></span>
+          </label>
+          <label class="flex items-start cursor-pointer">
+            <input type="radio" name="drawMode" value="long" class="w-4 h-4 mt-1 text-blue-600">
+            <span class="ml-2">短針を書き込む<br><span class="text-xs text-gray-500">(長針のみ印刷されます)</span></span>
+          </label>
+          <label class="flex items-start cursor-pointer">
+            <input type="radio" name="drawMode" value="none" class="w-4 h-4 mt-1 text-blue-600">
+            <span class="ml-2">両方を書き込む<br><span class="text-xs text-gray-500">(針は印刷されません)</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 時刻の設定 -->
+      <div>
+        <h3 class="font-bold mb-3 border-b-2 border-blue-200 pb-1 text-gray-700">問題の時刻</h3>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <!-- 問題1 -->
+          <div class="bg-gray-50 p-3 rounded-lg border">
+            <div class="font-bold text-blue-700 mb-2">問題 ① (左上)</div>
+            <div class="flex items-center gap-2">
+              <input type="text" inputmode="numeric" id="h1" value="10" class="border p-1 w-16 text-center rounded"> 時
+              <input type="text" inputmode="numeric" id="m1" value="15" class="border p-1 w-16 text-center rounded"> 分
+            </div>
+          </div>
+
+          <!-- 問題2 -->
+          <div class="bg-gray-50 p-3 rounded-lg border">
+            <div class="font-bold text-blue-700 mb-2">問題 ② (左下)</div>
+            <div class="flex items-center gap-2">
+              <input type="text" inputmode="numeric" id="h2" value="3" class="border p-1 w-16 text-center rounded"> 時
+              <input type="text" inputmode="numeric" id="m2" value="0" class="border p-1 w-16 text-center rounded"> 分
+            </div>
+          </div>
+
+          <!-- 問題3 -->
+          <div class="bg-gray-50 p-3 rounded-lg border">
+            <div class="font-bold text-blue-700 mb-2">問題 ③ (右上)</div>
+            <div class="flex items-center gap-2">
+              <input type="text" inputmode="numeric" id="h3" value="8" class="border p-1 w-16 text-center rounded"> 時
+              <input type="text" inputmode="numeric" id="m3" value="30" class="border p-1 w-16 text-center rounded"> 分
+            </div>
+          </div>
+
+          <!-- 問題4 -->
+          <div class="bg-gray-50 p-3 rounded-lg border">
+            <div class="font-bold text-blue-700 mb-2">問題 ④ (右下)</div>
+            <div class="flex items-center gap-2">
+              <input type="text" inputmode="numeric" id="h4" value="4" class="border p-1 w-16 text-center rounded"> 時
+              <input type="text" inputmode="numeric" id="m4" value="45" class="border p-1 w-16 text-center rounded"> 分
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- アクションボタン -->
+    <div class="p-4 border-t bg-gray-50 flex gap-4">
+      <button id="updateBtn" class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition shadow">
+        プリントを作成して確認
+      </button>
+      <button id="printBtnSidebar" class="flex-1 bg-emerald-500 text-white font-bold py-3 rounded-lg hover:bg-emerald-600 transition shadow flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+        </svg>
+        設定画面のまま印刷する
+      </button>
+    </div>
+  </aside>
+
+  <!-- プレビューエリア -->
+  <main id="preview-area" class="hidden flex-1 w-full overflow-auto p-6 flex-col items-center bg-gray-200 print-area-wrapper">
+    
+    <!-- プリント確認時のツールバー -->
+    <div id="top-toolbar" class="hidden w-[210mm] justify-between items-center mb-4 no-print">
+      <button id="backToSettingsBtn" class="bg-gray-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-700 transition shadow flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+        </svg>
+        設定に戻る
+      </button>
+      <button id="printBtnTop" class="bg-emerald-500 text-white font-bold py-2 px-6 rounded-lg hover:bg-emerald-600 transition shadow flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+        </svg>
+        印刷する
+      </button>
+    </div>
+
+    <div id="print-area" class="a4-paper flex flex-col text-black relative">
+      
+      <!-- ヘッダー（タイトルと名前欄） -->
+      <div class="flex justify-between items-end mb-4 mt-4 px-2">
+        <div class="text-3xl font-bold tracking-widest text-gray-800">
+          とけいのがくしゅう
+        </div>
+        <div class="text-xl font-bold flex items-end">
+          <span class="mr-2 pb-1">なまえ</span>
+          <div class="border-b-2 border-black w-56 h-8"></div>
+        </div>
+      </div>
+
+      <!-- 問題文表示エリア -->
+      <div class="px-2 mb-8 text-xl font-bold text-gray-800 tracking-wide" id="instruction-text">
+        じこくをみて、ながいはりを　かきこみましょう。
+      </div>
+
+      <!-- 問題エリア（2カラムの構成で、左上①、左下②、右上③、右下④を実現） -->
+      <div class="flex-1 grid grid-cols-2 gap-x-10 gap-y-12">
+        
+        <!-- 左列 (①, ②) -->
+        <div class="flex flex-col gap-y-12">
+          <!-- 問題 ① -->
+          <div class="flex flex-col items-center">
+            <div class="w-full text-2xl font-bold mb-4 pl-4 tracking-wide">
+              ① <span id="time-text-1" class="ml-2">10時 15分</span>
+            </div>
+            <canvas id="canvas-1" class="w-[260px] h-[260px]"></canvas>
+          </div>
+          <!-- 問題 ② -->
+          <div class="flex flex-col items-center">
+            <div class="w-full text-2xl font-bold mb-4 pl-4 tracking-wide">
+              ② <span id="time-text-2" class="ml-2">3時 0分</span>
+            </div>
+            <canvas id="canvas-2" class="w-[260px] h-[260px]"></canvas>
+          </div>
+        </div>
+
+        <!-- 右列 (③, ④) -->
+        <div class="flex flex-col gap-y-12">
+          <!-- 問題 ③ -->
+          <div class="flex flex-col items-center">
+            <div class="w-full text-2xl font-bold mb-4 pl-4 tracking-wide">
+              ③ <span id="time-text-3" class="ml-2">8時 30分</span>
+            </div>
+            <canvas id="canvas-3" class="w-[260px] h-[260px]"></canvas>
+          </div>
+          <!-- 問題 ④ -->
+          <div class="flex flex-col items-center">
+            <div class="w-full text-2xl font-bold mb-4 pl-4 tracking-wide">
+              ④ <span id="time-text-4" class="ml-2">4時 45分</span>
+            </div>
+            <canvas id="canvas-4" class="w-[260px] h-[260px]"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 安全に数値を取得する関数
+    function getValidNumber(id, min, max, defaultVal) {
+      const inputEl = document.getElementById(id);
+      // 全角数字を半角に変換し、数字以外の文字を除去
+      let valStr = inputEl.value.replace(/[０-９]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      }).replace(/[^0-9]/g, '');
+
+      const val = parseInt(valStr, 10);
+      if (isNaN(val)) return defaultVal;
+      if (val < min) return min;
+      if (val > max) return max;
+      return val;
+    }
+
+    // 時計を描画する関数
+    function drawClock(canvasId, hour, minute, drawMode) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      
+      // 高解像度で描画し、CSSで縮小することで印刷時やRetinaディスプレイで綺麗に表示
+      const size = 600; 
+      canvas.width = size;
+      canvas.height = size;
+      
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 20; // 余白を持たせる
+
+      ctx.clearRect(0, 0, size, size);
+
+      // --- 文字盤の背景と外枠 ---
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      // --- メモリの描画 ---
+      for (let i = 0; i < 60; i++) {
+        // 12時方向が0度になるように -Math.PI / 2 を加える
+        const angle = (i * 6 * Math.PI) / 180 - Math.PI / 2;
+        const isFive = i % 5 === 0;
+        // 5分単位のメモリは長く、1分単位は短く
+        const innerRadius = isFive ? radius - 24 : radius - 12;
+        
+        ctx.beginPath();
+        ctx.moveTo(cx + innerRadius * Math.cos(angle), cy + innerRadius * Math.sin(angle));
+        ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+        ctx.lineWidth = isFive ? 6 : 2;
+        ctx.strokeStyle = '#000000';
+        ctx.stroke();
+      }
+
+      // --- 数字の描画 ---
+      ctx.font = 'bold 52px "M PLUS Rounded 1c", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#000000';
+      for (let i = 1; i <= 12; i++) {
+        const angle = (i * 30 * Math.PI) / 180 - Math.PI / 2;
+        const textRadius = radius - 70; // 数字を配置する半径
+        ctx.fillText(i.toString(), cx + textRadius * Math.cos(angle), cy + textRadius * Math.sin(angle) + 4); // 若干下にずらすと綺麗
+      }
+
+      // --- 針の描画 ---
+      // drawMode: 'short'(短針のみ表示 = 長針を書かせる), 'long'(長針のみ表示 = 短針を書かせる), 'none'(針なし)
+
+      // 短針 (時針) の描画
+      if (drawMode === 'short') {
+        const hourAngle = ((hour % 12) * 30 + (minute / 60) * 30) * Math.PI / 180 - Math.PI / 2;
+        const shortLen = radius * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + shortLen * Math.cos(hourAngle), cy + shortLen * Math.sin(hourAngle));
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#dc2626'; // 短針を赤に変更
+        ctx.stroke();
+      }
+
+      // 長針 (分針) の描画
+      if (drawMode === 'long') {
+        const minuteAngle = (minute * 6) * Math.PI / 180 - Math.PI / 2;
+        const longLen = radius * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + longLen * Math.cos(minuteAngle), cy + longLen * Math.sin(minuteAngle));
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#2563eb'; // 長針を青に変更
+        ctx.stroke();
+      }
+
+      // --- 中心点 (黒丸) ---
+      // 針の上に描画して綺麗に見せる
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, 2 * Math.PI);
+      ctx.fillStyle = '#000000';
+      ctx.fill();
+    }
+
+    // プリントを更新する関数
+    function updatePrint() {
+      // 描画モードの取得
+      const drawMode = document.querySelector('input[name="drawMode"]:checked').value;
+
+      // 問題文の更新
+      const instructionEl = document.getElementById('instruction-text');
+      if (drawMode === 'short') {
+        instructionEl.innerText = 'じこくをみて、ながいはりを　かきこみましょう。';
+      } else if (drawMode === 'long') {
+        instructionEl.innerText = 'じこくをみて、みじかいはりを　かきこみましょう。';
+      } else {
+        instructionEl.innerText = 'じこくをみて、ながいはりと　みじかいはり　をかきこみましょう。';
+      }
+
+      // 各問題の処理
+      for (let i = 1; i <= 4; i++) {
+        const h = getValidNumber(`h${i}`, 1, 12, 12);
+        const m = getValidNumber(`m${i}`, 0, 59, 0);
+        
+        // 入力フォームの値を補正して反映
+        document.getElementById(`h${i}`).value = h;
+        document.getElementById(`m${i}`).value = m;
+
+        // 「ふん」と「ぷん」の判定
+        let minuteUnit = 'ふん';
+        const mod10 = m % 10;
+        // 1の位が 1, 3, 4, 6, 8, 0 (ただし0分は除く) の場合は「ぷん」
+        if (m !== 0 && (mod10 === 0 || mod10 === 1 || mod10 === 3 || mod10 === 4 || mod10 === 6 || mod10 === 8)) {
+          minuteUnit = 'ぷん';
+        }
+
+        // 問題文のテキストを更新（ひらがなに切り替え）
+        document.getElementById(`time-text-${i}`).innerText = `${h}じ ${m}${minuteUnit}`;
+
+        // 時計を描画
+        drawClock(`canvas-${i}`, h, m, drawMode);
+      }
+    }
+
+    // イベントリスナーの設定
+    const sidebar = document.getElementById('sidebar');
+    const topToolbar = document.getElementById('top-toolbar');
+    const previewArea = document.getElementById('preview-area'); // プレビューエリアを取得
+
+    // 「プリントを作成して確認」ボタン
+    document.getElementById('updateBtn').addEventListener('click', () => {
+      updatePrint();
+      
+      // サイドバーを隠す
+      sidebar.classList.remove('flex');
+      sidebar.classList.add('hidden');
+      
+      // プレビューエリアを表示する
+      previewArea.classList.remove('hidden');
+      previewArea.classList.add('flex');
+      
+      // ツールバーを表示する
+      topToolbar.classList.remove('hidden');
+      topToolbar.classList.add('flex');
+    });
+
+    // 「設定に戻る」ボタン
+    document.getElementById('backToSettingsBtn').addEventListener('click', () => {
+      // サイドバーを表示する
+      sidebar.classList.remove('hidden');
+      sidebar.classList.add('flex');
+      
+      // プレビューエリアを隠す
+      previewArea.classList.remove('flex');
+      previewArea.classList.add('hidden');
+      
+      // ツールバーを隠す
+      topToolbar.classList.remove('flex');
+      topToolbar.classList.add('hidden');
+    });
+
+    // 印刷ボタン（サイドバー内とトップのツールバー内の両方）
+    document.getElementById('printBtnSidebar').addEventListener('click', () => {
+      updatePrint(); // 印刷前に最新の状態を反映
+      window.print();
+    });
+    document.getElementById('printBtnTop').addEventListener('click', () => window.print());
+
+    // 初期化実行
+    window.onload = updatePrint;
+  </script>
+</body>
+</html>
